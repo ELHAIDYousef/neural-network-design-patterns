@@ -18,6 +18,14 @@ import java.util.Arrays;
  */
 public class Application {
     public static void main(String[] args) {
+        showActivationFunctions();
+
+        NeuralNetwork network = buildNetwork();
+        showStates(network);
+    }
+
+    private static void showActivationFunctions() {
+        System.out.println("=== Strategy + Adapter ===");
         ActivationFunction[] functions = {
                 new Sigmoid(),
                 new Identity(),
@@ -26,13 +34,35 @@ public class Application {
         for (ActivationFunction function : functions) {
             System.out.println(function.getClass().getSimpleName() + "(-2.0) = " + function.activate(-2.0));
         }
+    }
 
+    private static NeuralNetwork buildNetwork() {
         NeuralNetwork network = new NeuralNetwork();
         network.addLayer(new InputLayer(3));
         network.addLayer(new HiddenLayer(5, new ActivationAdapter(new OldReLU())));
         network.addLayer(new OutputLayer(2, new Sigmoid()));
+        return network;
+    }
 
-        double[] output = network.predict(new double[]{1.0, 0.5, 0.2});
-        System.out.println("Output: " + Arrays.toString(output));
+    private static void showStates(NeuralNetwork network) {
+        System.out.println("=== State ===");
+        double[] input = {1.0, 0.5, 0.2};
+
+        System.out.println("State: " + network.getState().getName());
+        try {
+            network.predict(input);
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        network.fit();
+        System.out.println("State: " + network.getState().getName());
+        System.out.println("Output: " + Arrays.toString(network.predict(input)));
+
+        try {
+            network.train();
+        } catch (IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }
