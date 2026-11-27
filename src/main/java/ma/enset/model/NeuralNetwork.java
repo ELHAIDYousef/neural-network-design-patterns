@@ -1,5 +1,6 @@
 package ma.enset.model;
 
+import ma.enset.observer.NetworkObserver;
 import ma.enset.state.ConstructionState;
 import ma.enset.state.NetworkState;
 
@@ -13,6 +14,7 @@ import java.util.List;
 public class NeuralNetwork {
     private final List<Layer> layers = new ArrayList<>();
     private NetworkState state = new ConstructionState();
+    private final List<NetworkObserver> observers = new ArrayList<>();
 
     public void addLayer(Layer layer) {
         if (!layers.isEmpty()) {
@@ -48,6 +50,7 @@ public class NeuralNetwork {
 
     public void setState(NetworkState state) {
         this.state = state;
+        notifyObservers();
     }
 
     public NetworkState getState() {
@@ -56,5 +59,19 @@ public class NeuralNetwork {
 
     public List<Layer> getLayers() {
         return layers;
+    }
+
+    public void subscribe(NetworkObserver observer) {
+        observers.add(observer);
+    }
+
+    public void unsubscribe(NetworkObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void notifyObservers() {
+        for (NetworkObserver observer : observers) {
+            observer.update(this);
+        }
     }
 }
