@@ -9,6 +9,7 @@ import ma.enset.model.HiddenLayer;
 import ma.enset.model.InputLayer;
 import ma.enset.model.NeuralNetwork;
 import ma.enset.model.OutputLayer;
+import ma.enset.observer.Dashboard;
 
 import java.util.Arrays;
 
@@ -21,6 +22,7 @@ public class Application {
         showActivationFunctions();
 
         NeuralNetwork network = buildNetwork();
+        subscribeObservers(network);
         showStates(network);
     }
 
@@ -44,8 +46,13 @@ public class Application {
         return network;
     }
 
+    private static void subscribeObservers(NeuralNetwork network) {
+        network.subscribe(new Dashboard());
+        network.subscribe(n -> System.out.println("[Alert] The network is now " + n.getState().getName()));
+    }
+
     private static void showStates(NeuralNetwork network) {
-        System.out.println("=== State ===");
+        System.out.println("=== State + Observer ===");
         double[] input = {1.0, 0.5, 0.2};
 
         System.out.println("State: " + network.getState().getName());
